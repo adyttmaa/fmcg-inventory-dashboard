@@ -150,6 +150,17 @@ ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_insights ENABLE ROW LEVEL SECURITY;
 
+-- Beri izin dasar (GRANT) ke role `authenticated` agar tetap bekerja meskipun
+-- opsi "Grant API access to new tables automatically" tidak dicentang di Supabase.
+-- Hak baca/tulis spesifik tetap dibatasi oleh RLS policies di bawah.
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.profiles,
+  public.products,
+  public.sales,
+  public.ai_insights
+TO authenticated;
+
 -- Policies: PROFILES
 DROP POLICY IF EXISTS "profiles_select_own_or_admin" ON public.profiles;
 CREATE POLICY "profiles_select_own_or_admin"
