@@ -5,21 +5,93 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import type { InventoryMetric } from "@/types/database";
+import type { InventoryMetric, StockStatus } from "@/types/database";
 
 interface StockBarChartsProps {
   metrics: InventoryMetric[];
 }
 
+interface StockVsReorderItem {
+  sku: string;
+  fullName: string;
+  stock_qty: number;
+  reorder_point: number;
+  status: StockStatus;
+}
+
+const STATUS_COLORS: Record<StockStatus, string> = {
+  kritis: "#dc2626",
+  menipis: "#f59e0b",
+  aman: "#10b981",
+};
+
+const REORDER_POINT_COLOR = "#94a3b8";
+
+const STOCK_LEGEND_ITEMS = [
+  { label: "Stok Kritis", color: STATUS_COLORS.kritis },
+  { label: "Stok Menipis", color: STATUS_COLORS.menipis },
+  { label: "Stok Aman", color: STATUS_COLORS.aman },
+  { label: "Reorder Point", color: REORDER_POINT_COLOR },
+] as const;
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload?: StockVsReorderItem }>;
+}
+
+function StockVsReorderTooltip({ active, payload }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+
+  const item = payload[0]?.payload;
+  if (!item) {
+    return null;
+  }
+
+  const stockColor = STATUS_COLORS[item.status];
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-md">
+      <p className="mb-1.5 font-semibold text-slate-900">{item.fullName}</p>
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-4">
+          <span className="flex items-center gap-1.5 text-slate-600">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-xs"
+              style={{ backgroundColor: stockColor }}
+            />
+            Stok Saat Ini
+          </span>
+          <span className="font-semibold" style={{ color: stockColor }}>
+            {item.stock_qty.toLocaleString("id-ID")} unit
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <span className="flex items-center gap-1.5 text-slate-600">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-xs"
+              style={{ backgroundColor: REORDER_POINT_COLOR }}
+            />
+            Reorder Point
+          </span>
+          <span className="font-semibold text-slate-600">
+            {item.reorder_point.toLocaleString("id-ID")} unit
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StockBarCharts({ metrics }: StockBarChartsProps) {
   // Chart 1: 8 SKU dengan rasio (stok / reorder_point) paling rendah -> sorot risiko stockout
-  const stockVsReorderData = [...metrics]
+  const stockVsReorderData: StockVsReorderItem[] = [...metrics]
     .sort((a, b) => {
       const ratioA = a.reorder_point > 0 ? a.stock_qty / a.reorder_point : 999;
       const ratioB = b.reorder_point > 0 ? b.stock_qty / b.reorder_point : 999;
@@ -63,13 +135,15 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
             Stok Saat Ini vs Reorder Point (8 SKU Paling Kritis)
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            SKU dengan batang stok lebih pendek dari garis{" "}
-            <span className="font-medium text-slate-700">Reorder Point</span>{" "}
+            SKU dengan batang stok lebih pendek dari batang{" "}
+            <span className="font-medium text-slate-700">
+              Reorder Point (abu-abu)
+            </span>{" "}
             harus diprioritaskan untuk restock.
           </p>
         </div>
 
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={stockVsReorderData}
@@ -91,48 +165,36 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip
-                labelFormatter={(_, payload) =>
-                  payload?.[0]?.payload?.fullName ?? ""
-                }
-                formatter={(value, name) => [
-                  `${Number(value).toLocaleString("id-ID")} unit`,
-                  name === "stock_qty" ? "Stok Saat Ini" : "Reorder Point",
-                ]}
-                contentStyle={{
-                  borderRadius: "0.75rem",
-                  borderColor: "#e2e8f0",
-                  fontSize: "12px",
-                }}
-              />
-              <Legend
-                wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
-                formatter={(value) =>
-                  value === "stock_qty" ? "Stok Saat Ini" : "Reorder Point"
-                }
-              />
+              <Tooltip content={<StockVsReorderTooltip />} />
               <Bar dataKey="stock_qty" radius={[4, 4, 0, 0]} maxBarSize={28}>
                 {stockVsReorderData.map((entry) => (
-                  <Cell
-                    key={entry.sku}
-                    fill={
-                      entry.status === "kritis"
-                        ? "#dc2626"
-                        : entry.status === "menipis"
-                        ? "#f59e0b"
-                        : "#10b981"
-                    }
-                  />
+                  <Cell key={entry.sku} fill={STATUS_COLORS[entry.status]} />
                 ))}
               </Bar>
               <Bar
                 dataKey="reorder_point"
-                fill="#94a3b8"
+                fill={REORDER_POINT_COLOR}
                 radius={[4, 4, 0, 0]}
                 maxBarSize={28}
               />
             </BarChart>
           </ResponsiveContainer>
+        </div>
+
+        {/* Custom Legend agar 4 indikator warna sesuai isi chart (tanpa warna default hitam) */}
+        <div
+          aria-label="Legenda warna status stok"
+          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-600"
+        >
+          {STOCK_LEGEND_ITEMS.map((item) => (
+            <div key={item.label} className="flex items-center gap-1.5">
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-xs"
+                style={{ backgroundColor: item.color }}
+              />
+              <span>{item.label}</span>
+            </div>
+          ))}
         </div>
       </div>
 
