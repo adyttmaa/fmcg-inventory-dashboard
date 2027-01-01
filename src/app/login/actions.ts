@@ -30,7 +30,7 @@ export async function loginAction(
 
   if (error) {
     return {
-      error: "Email atau password tidak sesuai. Pastikan akun sudah dibuat di Supabase Auth.",
+      error: "Email atau password tidak sesuai. Silakan periksa kembali.",
     };
   }
 

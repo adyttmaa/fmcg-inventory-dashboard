@@ -5,7 +5,7 @@ import type {
   OverstockAlertItem,
 } from "@/types/database";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const INSIGHT_RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -154,10 +154,11 @@ export async function generateInventoryInsightWithGemini(
 ): Promise<{ data: AiInsightSummary | null; error: string | null }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
+    console.error("[Gemini] Missing GEMINI_API_KEY environment variable.");
     return {
       data: null,
       error:
-        "GEMINI_API_KEY belum dikonfigurasi di .env.local. Isi kunci API lalu restart server Next.js.",
+        "Layanan analisis AI belum dikonfigurasi pada server. Hubungi administrator.",
     };
   }
 
@@ -228,42 +229,47 @@ export async function generateInventoryInsightWithGemini(
     });
 
     if (!response.ok) {
+      const errBody = await response.text().catch(() => "");
+      console.error(`[Gemini] HTTP ${response.status} for model ${model}:`, errBody.slice(0, 300));
+
       if (response.status === 401 || response.status === 403) {
         return {
           data: null,
           error:
-            "GEMINI_API_KEY tidak valid atau tidak memiliki izin. Periksa kembali API key di Google AI Studio dan .env.local.",
+            "Autentikasi layanan AI ditolak. Periksa kembali konfigurasi API key di server.",
         };
       }
       if (response.status === 429) {
         return {
           data: null,
           error:
-            "Batas kuota (rate limit) Gemini API sementara tercapai. Tunggu beberapa saat lalu coba lagi.",
+            "Batas kuota (rate limit) layanan AI sementara tercapai. Tunggu beberapa saat lalu coba lagi.",
         };
       }
       if (response.status === 404) {
         return {
           data: null,
-          error: `Model Gemini "${model}" tidak ditemukan. Cek konfigurasi GEMINI_MODEL.`,
+          error:
+            "Model AI yang dikonfigurasi sedang tidak tersedia. Silakan coba lagi nanti.",
         };
       }
-      const errBody = await response.text().catch(() => "");
       return {
         data: null,
-        error: `Gemini API mengembalikan error HTTP ${response.status}${
-          errBody ? `: ${errBody.slice(0, 180)}` : ""
-        }`,
+        error: "Layanan analisis AI sedang mengalami gangguan. Silakan coba lagi.",
       };
     }
 
     const payload = (await response.json()) as {
       candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
+        content?: { parts?: Array<{ text?: string; thought?: boolean }> };
       }>;
     };
 
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = payload.candidates?.[0]?.content?.parts ?? [];
+    const answerPart =
+      parts.find((part) => !part.thought && typeof part.text === "string") ??
+      parts[0];
+    const rawText = answerPart?.text;
     if (!rawText) {
       return {
         data: null,

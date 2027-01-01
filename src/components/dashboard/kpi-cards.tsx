@@ -1,9 +1,3 @@
-import {
-  AlertTriangle,
-  Boxes,
-  Package,
-  TrendingUp,
-} from "lucide-react";
 import { formatCurrencyIDR, formatNumberID } from "@/lib/analytics";
 import type { InventoryMetric } from "@/types/database";
 
@@ -28,75 +22,78 @@ export function KpiCards({ metrics }: KpiCardsProps) {
   const totalSold7d = metrics.reduce((acc, m) => acc + m.total_sold_7d, 0);
   const totalRevenue30d = metrics.reduce((acc, m) => acc + m.revenue_30d, 0);
 
-  const cards = [
+  const items = [
     {
-      title: "Total SKU Aktif",
+      label: "Total SKU Aktif",
       value: formatNumberID(totalSku),
-      subtitle: `${totalBrands} brand · ${totalCategories} kategori`,
-      icon: Package,
-      iconBg: "bg-emerald-50 text-emerald-600",
-      valueColor: "text-slate-900",
+      unit: "SKU",
+      meta: `${totalBrands} brand · ${totalCategories} kategori`,
+      dotClass: "bg-zinc-400",
+      valueClass: "text-zinc-950",
     },
     {
-      title: "Total Unit Stok",
-      value: `${formatNumberID(totalStockUnits)} unit`,
-      subtitle: `Valuasi ${formatCurrencyIDR(totalInventoryValue)}`,
-      icon: Boxes,
-      iconBg: "bg-sky-50 text-sky-600",
-      valueColor: "text-slate-900",
+      label: "Total Stok Gudang",
+      value: formatNumberID(totalStockUnits),
+      unit: "unit",
+      meta: `Valuasi ${formatCurrencyIDR(totalInventoryValue)}`,
+      dotClass: "bg-emerald-600",
+      valueClass: "text-zinc-950",
     },
     {
-      title: "Produk Kritis (Low Stock)",
-      value: `${formatNumberID(criticalCount)} SKU`,
-      subtitle: `${formatNumberID(warningCount)} SKU berstatus menipis`,
-      icon: AlertTriangle,
-      iconBg:
-        criticalCount > 0
-          ? "bg-red-50 text-red-600"
-          : "bg-emerald-50 text-emerald-600",
-      valueColor: criticalCount > 0 ? "text-red-600" : "text-emerald-700",
+      label: "Perlu Restock Segera",
+      value: formatNumberID(criticalCount),
+      unit: "SKU kritis",
+      meta: `${formatNumberID(warningCount)} SKU berstatus menipis`,
+      dotClass: criticalCount > 0 ? "bg-red-500" : "bg-emerald-500",
+      valueClass: criticalCount > 0 ? "text-red-600" : "text-zinc-950",
     },
     {
-      title: "Penjualan 7 Hari Terakhir",
-      value: `${formatNumberID(totalSold7d)} unit`,
-      subtitle: `Omzet 30h: ${formatCurrencyIDR(totalRevenue30d)}`,
-      icon: TrendingUp,
-      iconBg: "bg-amber-50 text-amber-600",
-      valueColor: "text-slate-900",
+      label: "Penjualan 7 Hari",
+      value: formatNumberID(totalSold7d),
+      unit: "unit",
+      meta: `Omzet 30 hari: ${formatCurrencyIDR(totalRevenue30d)}`,
+      dotClass: "bg-amber-500",
+      valueClass: "text-zinc-950",
     },
   ];
 
   return (
     <section
+      id="ringkasan"
       aria-label="Ringkasan KPI Inventaris"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white"
     >
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
+      <div className="grid grid-cols-1 divide-y divide-zinc-200/80 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {items.map((item, idx) => (
           <div
-            key={card.title}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300"
+            key={item.label}
+            className={`p-5 ${
+              idx === 1 || idx === 3 ? "sm:border-l sm:border-zinc-200/80 lg:border-l-0" : ""
+            } ${idx >= 2 ? "sm:border-t sm:border-zinc-200/80 lg:border-t-0" : ""}`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-slate-500">
-                  {card.title}
-                </p>
-                <p
-                  className={`mt-2 text-2xl font-bold tracking-tight ${card.valueColor}`}
-                >
-                  {card.value}
-                </p>
-              </div>
-              <div className={`rounded-lg p-2.5 ${card.iconBg}`}>
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${item.dotClass}`}
+                aria-hidden="true"
+              />
+              <p className="text-xs font-medium text-zinc-500">{item.label}</p>
             </div>
-            <p className="mt-2.5 text-xs text-slate-500">{card.subtitle}</p>
+            <div className="mt-2.5 flex items-baseline gap-1.5">
+              <span
+                className={`text-2xl font-semibold tracking-tight tabular-nums ${item.valueClass}`}
+              >
+                {item.value}
+              </span>
+              <span className="text-xs font-medium text-zinc-400">
+                {item.unit}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs tabular-nums text-zinc-500">
+              {item.meta}
+            </p>
           </div>
-        );
-      })}
+        ))}
+      </div>
     </section>
   );
 }

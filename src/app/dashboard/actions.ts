@@ -407,7 +407,7 @@ export async function importSalesCsvAction(
   if (upsertError) {
     return {
       success: false,
-      error: `Gagal melakukan upsert penjualan: ${upsertError.message}`,
+      error: "Gagal menyimpan data penjualan. Silakan coba kembali.",
       rowErrors: [],
       message: null,
     };
@@ -424,7 +424,7 @@ export async function importSalesCsvAction(
     success: true,
     error: null,
     rowErrors: [],
-    message: `Berhasil mengimpor (upsert) ${upsertPayload.length} baris penjualan harian${dupNote}. Grafik & estimasi Days of Stock telah diperbarui.`,
+    message: `Berhasil memperbarui ${upsertPayload.length} baris data penjualan harian${dupNote}.`,
     timestamp: Date.now(),
   };
 }

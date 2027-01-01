@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FMCG Inventory & Demand Dashboard",
+  title: "NutriStock — FMCG Inventory & Demand Dashboard",
   description:
-    "Dashboard pemantauan stok FMCG, prediksi demand Moving Average, dan AI Insight.",
+    "Platform operasional pemantauan stok FMCG, prediksi demand Moving Average, dan rekomendasi restock berbasis AI.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 font-sans text-slate-900">
+      <body className="min-h-full bg-zinc-50 font-sans text-zinc-900">
         {children}
       </body>
     </html>

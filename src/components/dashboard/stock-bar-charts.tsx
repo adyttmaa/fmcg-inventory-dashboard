@@ -57,30 +57,33 @@ function StockVsReorderTooltip({ active, payload }: CustomTooltipProps) {
   const stockColor = STATUS_COLORS[item.status];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-md">
-      <p className="mb-1.5 font-semibold text-slate-900">{item.fullName}</p>
+    <div className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs shadow-md">
+      <p className="mb-1.5 font-semibold text-zinc-950">{item.fullName}</p>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-slate-600">
+          <span className="flex items-center gap-1.5 text-zinc-600">
             <span
-              className="inline-block h-2.5 w-2.5 rounded-xs"
+              className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: stockColor }}
             />
             Stok Saat Ini
           </span>
-          <span className="font-semibold" style={{ color: stockColor }}>
+          <span
+            className="font-semibold tabular-nums"
+            style={{ color: stockColor }}
+          >
             {item.stock_qty.toLocaleString("id-ID")} unit
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-1.5 text-slate-600">
+          <span className="flex items-center gap-1.5 text-zinc-600">
             <span
-              className="inline-block h-2.5 w-2.5 rounded-xs"
+              className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: REORDER_POINT_COLOR }}
             />
             Reorder Point
           </span>
-          <span className="font-semibold text-slate-600">
+          <span className="font-semibold tabular-nums text-zinc-600">
             {item.reorder_point.toLocaleString("id-ID")} unit
           </span>
         </div>
@@ -90,7 +93,6 @@ function StockVsReorderTooltip({ active, payload }: CustomTooltipProps) {
 }
 
 export function StockBarCharts({ metrics }: StockBarChartsProps) {
-  // Chart 1: 8 SKU dengan rasio (stok / reorder_point) paling rendah -> sorot risiko stockout
   const stockVsReorderData: StockVsReorderItem[] = [...metrics]
     .sort((a, b) => {
       const ratioA = a.reorder_point > 0 ? a.stock_qty / a.reorder_point : 999;
@@ -106,7 +108,6 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
       status: m.stock_status,
     }));
 
-  // Chart 2: Fast-Moving (Top 5) vs Slow-Moving (Bottom 3) berdasarkan total penjualan 30 hari
   const sortedByDemand = [...metrics].sort(
     (a, b) => b.total_sold_30d - a.total_sold_30d
   );
@@ -129,14 +130,14 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Bar Chart 1: Stok Saat Ini vs Reorder Point */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-zinc-200/80 bg-white p-6">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-zinc-950">
             Stok Saat Ini vs Reorder Point (8 SKU Paling Kritis)
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-zinc-500">
             SKU dengan batang stok lebih pendek dari batang{" "}
-            <span className="font-medium text-slate-700">
+            <span className="font-medium text-zinc-700">
               Reorder Point (abu-abu)
             </span>{" "}
             harus diprioritaskan untuk restock.
@@ -147,26 +148,29 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={stockVsReorderData}
-              margin={{ top: 8, right: 12, left: -12, bottom: 4 }}
+              margin={{ top: 8, right: 12, left: -16, bottom: 4 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#e2e8f0"
+                stroke="#f4f4f5"
                 vertical={false}
               />
               <XAxis
                 dataKey="sku"
-                tick={{ fontSize: 11, fill: "#475569" }}
-                axisLine={{ stroke: "#cbd5e1" }}
+                tick={{ fontSize: 11, fill: "#52525b" }}
+                axisLine={{ stroke: "#e4e4e7" }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: "#71717a" }}
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<StockVsReorderTooltip />} />
-              <Bar dataKey="stock_qty" radius={[4, 4, 0, 0]} maxBarSize={28}>
+              <Tooltip
+                cursor={{ fill: "#f4f4f5" }}
+                content={<StockVsReorderTooltip />}
+              />
+              <Bar dataKey="stock_qty" radius={[4, 4, 0, 0]} maxBarSize={24}>
                 {stockVsReorderData.map((entry) => (
                   <Cell key={entry.sku} fill={STATUS_COLORS[entry.status]} />
                 ))}
@@ -175,21 +179,20 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
                 dataKey="reorder_point"
                 fill={REORDER_POINT_COLOR}
                 radius={[4, 4, 0, 0]}
-                maxBarSize={28}
+                maxBarSize={24}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Custom Legend agar 4 indikator warna sesuai isi chart (tanpa warna default hitam) */}
         <div
           aria-label="Legenda warna status stok"
-          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-600"
+          className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-zinc-500"
         >
           {STOCK_LEGEND_ITEMS.map((item) => (
             <div key={item.label} className="flex items-center gap-1.5">
               <span
-                className="inline-block h-2.5 w-2.5 rounded-xs"
+                className="inline-block h-2 w-2 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
               <span>{item.label}</span>
@@ -199,46 +202,45 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
       </div>
 
       {/* Bar Chart 2: Fast-Moving vs Slow-Moving */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-zinc-200/80 bg-white p-6">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-zinc-950">
             Fast-Moving vs Slow-Moving (Total Terjual 30 Hari)
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            <span className="font-medium text-emerald-700">Hijau</span>: Top 5
-            terlaris ·{" "}
-            <span className="font-medium text-amber-700">Oranye</span>: 3 SKU
-            perputaran paling lambat (cek risiko overstock).
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Perbandingan 5 SKU terlaris (hijau) dengan 3 SKU perputaran paling
+            lambat (amber).
           </p>
         </div>
 
-        <div className="h-72 w-full">
+        <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={velocityData}
               layout="vertical"
-              margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+              margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#e2e8f0"
+                stroke="#f4f4f5"
                 horizontal={false}
               />
               <XAxis
                 type="number"
-                tick={{ fontSize: 11, fill: "#64748b" }}
-                axisLine={{ stroke: "#cbd5e1" }}
+                tick={{ fontSize: 11, fill: "#71717a" }}
+                axisLine={{ stroke: "#e4e4e7" }}
                 tickLine={false}
               />
               <YAxis
                 type="category"
                 dataKey="sku"
-                width={64}
-                tick={{ fontSize: 11, fill: "#475569" }}
+                width={62}
+                tick={{ fontSize: 11, fill: "#52525b" }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
+                cursor={{ fill: "#f4f4f5" }}
                 labelFormatter={(_, payload) =>
                   payload?.[0]?.payload?.fullName ?? ""
                 }
@@ -248,26 +250,38 @@ export function StockBarCharts({ metrics }: StockBarChartsProps) {
                 ]}
                 contentStyle={{
                   borderRadius: "0.75rem",
-                  borderColor: "#e2e8f0",
+                  borderColor: "#e4e4e7",
                   fontSize: "12px",
+                  boxShadow: "0 4px 12px rgba(9, 9, 11, 0.06)",
                 }}
               />
               <Bar
                 dataKey="total_sold_30d"
                 radius={[0, 4, 4, 0]}
-                maxBarSize={22}
+                maxBarSize={20}
               >
                 {velocityData.map((entry) => (
                   <Cell
                     key={entry.sku}
                     fill={
-                      entry.tier === "Fast-Moving" ? "#059669" : "#f59e0b"
+                      entry.tier === "Fast-Moving" ? "#047857" : "#f59e0b"
                     }
                   />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+        </div>
+
+        <div className="mt-3 flex items-center justify-center gap-4 text-xs text-zinc-500">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-700" />
+            <span>Fast-Moving (Top 5)</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
+            <span>Slow-Moving (Bottom 3)</span>
+          </div>
         </div>
       </div>
     </section>

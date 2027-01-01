@@ -24,10 +24,25 @@ interface InventoryTableProps {
 
 type StatusFilter = "all" | StockStatus;
 
-const STATUS_BADGE: Record<StockStatus, { label: string; cls: string }> = {
-  kritis: { label: "Kritis", cls: "bg-red-100 text-red-700" },
-  menipis: { label: "Menipis", cls: "bg-amber-100 text-amber-800" },
-  aman: { label: "Aman", cls: "bg-emerald-100 text-emerald-700" },
+const STATUS_BADGE: Record<
+  StockStatus,
+  { label: string; dot: string; cls: string }
+> = {
+  kritis: {
+    label: "Kritis",
+    dot: "bg-red-500",
+    cls: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/80",
+  },
+  menipis: {
+    label: "Menipis",
+    dot: "bg-amber-500",
+    cls: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80",
+  },
+  aman: {
+    label: "Aman",
+    dot: "bg-emerald-500",
+    cls: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80",
+  },
 };
 
 export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
@@ -35,7 +50,6 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
-  // State modal CRUD & Import CSV (hanya digunakan jika isAdmin === true)
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isImportCsvOpen, setIsImportCsvOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<InventoryMetric | null>(
@@ -97,86 +111,58 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
   const totalColumns = isAdmin ? 8 : 7;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <section
+      id="inventaris"
+      className="rounded-xl border border-zinc-200/80 bg-white"
+    >
+      {/* Baris 1: Judul + Tombol Aksi Admin sejajar rapi (tidak patah ke baris bawah) */}
+      <div className="flex flex-col gap-3 border-b border-zinc-200/80 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Status Stok &amp; Estimasi Habis (Days of Stock)
+          <h2 className="text-sm font-semibold text-zinc-950">
+            Inventaris SKU &amp; Estimasi Ketahanan Stok
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Diurutkan berdasarkan prioritas restock.{" "}
-            <span className="font-medium text-slate-700">Days of Stock</span> =
-            stok saat ini ÷ rata-rata penjualan harian 7 hari.
+          <p className="mt-0.5 text-xs text-zinc-500">
+            Diurutkan berdasarkan prioritas restock. Days of Stock dihitung dari
+            stok saat ini dibagi rata-rata penjualan harian 7 hari terakhir.
           </p>
         </div>
 
-        {/* Search, Category Filter, & Tombol Tambah Produk (Admin Only) */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari SKU, produk, brand..."
-              className="w-56 rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-            />
+        {isAdmin && (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setFeedbackMessage(null);
+                setIsImportCsvOpen(true);
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Import CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFeedbackMessage(null);
+                setIsCreateOpen(true);
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-800"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Tambah Produk
+            </button>
           </div>
-
-          <select
-            aria-label="Filter kategori produk"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-          >
-            <option value="all">Semua Kategori</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-
-          {isAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setFeedbackMessage(null);
-                  setIsImportCsvOpen(true);
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Import CSV
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFeedbackMessage(null);
-                  setIsCreateOpen(true);
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Tambah Produk
-              </button>
-            </>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Feedback Banner setelah CRUD sukses */}
+      {/* Feedback Banner */}
       {feedbackMessage && (
         <div
           role="status"
-          className="mb-4 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800"
+          className="flex items-center justify-between border-b border-zinc-200/80 bg-emerald-50/50 px-6 py-2.5 text-xs font-medium text-emerald-800"
         >
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
             {feedbackMessage}
           </span>
           <button
@@ -190,55 +176,90 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
         </div>
       )}
 
-      {/* Status Filter Pills */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {(
-          [
-            { key: "all", label: "Semua" },
-            { key: "kritis", label: "Kritis" },
-            { key: "menipis", label: "Menipis" },
-            { key: "aman", label: "Aman" },
-          ] as const
-        ).map((tab) => {
-          const active = statusFilter === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setStatusFilter(tab.key)}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
-                active
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {tab.label} ({counts[tab.key]})
-            </button>
-          );
-        })}
+      {/* Baris 2: Filter Status (kiri) + Search & Kategori (kanan) */}
+      <div className="flex flex-col gap-3 border-b border-zinc-200/80 px-6 py-3.5 md:flex-row md:items-center md:justify-between">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-zinc-100/80 p-1">
+          {(
+            [
+              { key: "all", label: "Semua" },
+              { key: "kritis", label: "Kritis" },
+              { key: "menipis", label: "Menipis" },
+              { key: "aman", label: "Aman" },
+            ] as const
+          ).map((tab) => {
+            const active = statusFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setStatusFilter(tab.key)}
+                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                  active
+                    ? "bg-white text-zinc-950 shadow-2xs"
+                    : "text-zinc-500 hover:text-zinc-900"
+                }`}
+              >
+                {tab.label}{" "}
+                <span className={active ? "text-zinc-500" : "text-zinc-400"}>
+                  {counts[tab.key]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari SKU, produk, brand..."
+              className="w-56 rounded-lg border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+            />
+          </div>
+
+          <select
+            aria-label="Filter kategori produk"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 focus:border-zinc-900 focus:outline-none"
+          >
+            <option value="all">Semua Kategori</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Data Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-zinc-200/80 bg-zinc-50/80 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
             <tr>
-              <th className="px-4 py-3">SKU</th>
-              <th className="px-4 py-3">Produk &amp; Brand</th>
+              <th className="px-6 py-3">SKU</th>
+              <th className="px-4 py-3">Produk</th>
               <th className="px-4 py-3">Kategori</th>
               <th className="px-4 py-3 text-right">Stok / ROP</th>
               <th className="px-4 py-3 text-right">Avg Jual (7h / 30h)</th>
               <th className="px-4 py-3 text-right">Days of Stock</th>
               <th className="px-4 py-3 text-center">Status</th>
-              {isAdmin && <th className="px-4 py-3 text-right">Aksi</th>}
+              {isAdmin && <th className="px-6 py-3 text-right">Aksi</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-zinc-100">
             {filtered.length === 0 ? (
               <tr>
                 <td
                   colSpan={totalColumns}
-                  className="px-4 py-8 text-center text-sm text-slate-500"
+                  className="px-6 py-10 text-center text-xs text-zinc-500"
                 >
                   Tidak ada SKU yang cocok dengan filter pencarian.
                 </td>
@@ -253,77 +274,84 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
 
                 const daysColor =
                   item.days_of_stock === null
-                    ? "text-slate-400"
+                    ? "text-zinc-400"
                     : item.days_of_stock <= 4
-                    ? "font-bold text-red-600"
+                    ? "font-semibold text-red-600"
                     : item.days_of_stock <= 10
-                    ? "font-semibold text-amber-700"
-                    : "font-medium text-emerald-700";
+                    ? "font-medium text-amber-700"
+                    : "text-zinc-700";
 
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                  <tr key={item.id} className="transition hover:bg-zinc-50/70">
+                    <td className="px-6 py-3.5 font-mono text-xs text-zinc-500">
                       {item.sku}
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{item.name}</p>
-                      <p className="text-xs text-slate-500">{item.brand}</p>
+                    <td className="px-4 py-3.5">
+                      <p className="text-[13px] font-medium text-zinc-950">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-zinc-400">{item.brand}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
+                    <td className="px-4 py-3.5 text-xs text-zinc-600">
                       {item.category}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="font-semibold text-slate-900">
+                    <td className="px-4 py-3.5 text-right tabular-nums">
+                      <div className="text-[13px] font-medium text-zinc-950">
                         {item.stock_qty.toLocaleString("id-ID")}{" "}
-                        <span className="text-xs font-normal text-slate-400">
+                        <span className="text-xs font-normal text-zinc-400">
                           / {item.reorder_point.toLocaleString("id-ID")}
                         </span>
                       </div>
-                      <div className="ml-auto mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
+                      <div className="ml-auto mt-1 h-1 w-20 overflow-hidden rounded-full bg-zinc-100">
                         <div
                           className={`h-full rounded-full ${
                             item.stock_status === "kritis"
                               ? "bg-red-500"
                               : item.stock_status === "menipis"
                               ? "bg-amber-500"
-                              : "bg-emerald-500"
+                              : "bg-emerald-600"
                           }`}
                           style={{ width: `${stockRatio}%` }}
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right text-xs text-slate-700">
-                      <span className="font-semibold text-slate-900">
+                    <td className="px-4 py-3.5 text-right text-xs tabular-nums text-zinc-500">
+                      <span className="font-medium text-zinc-900">
                         {item.avg_daily_sales_7d.toFixed(1)}
                       </span>{" "}
                       / {item.avg_daily_sales_30d.toFixed(1)}
-                      <span className="block text-[11px] text-slate-400">
+                      <span className="block text-[11px] text-zinc-400">
                         unit/hari
                       </span>
                     </td>
-                    <td className={`px-4 py-3 text-right text-sm ${daysColor}`}>
+                    <td
+                      className={`px-4 py-3.5 text-right text-[13px] tabular-nums ${daysColor}`}
+                    >
                       {item.days_of_stock === null ? (
                         "—"
                       ) : (
                         <>
                           {item.days_of_stock.toFixed(1)} hari
                           {item.days_of_stock > 60 && (
-                            <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                            <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
                               Slow
                             </span>
                           )}
                         </>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-4 py-3.5 text-center">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.cls}`}
                       >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${badge.dot}`}
+                        />
                         {badge.label}
                       </span>
                     </td>
                     {isAdmin && (
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-6 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
@@ -333,7 +361,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                             }}
                             title={`Edit ${item.sku}`}
                             aria-label={`Edit ${item.sku}`}
-                            className="cursor-pointer rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-emerald-700"
+                            className="cursor-pointer rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -345,7 +373,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                             }}
                             title={`Hapus ${item.sku}`}
                             aria-label={`Hapus ${item.sku}`}
-                            className="cursor-pointer rounded-md p-1.5 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                            className="cursor-pointer rounded-md p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -360,7 +388,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
         </table>
       </div>
 
-      {/* Modals CRUD (hanya dirender untuk Admin) */}
+      {/* Modals CRUD & Import CSV (Admin Only) */}
       {isAdmin && isCreateOpen && (
         <ProductModal
           key="create-product"
