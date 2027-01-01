@@ -127,7 +127,7 @@ async function DashboardContent() {
               {isAdmin ? "Mode Admin Operasional:" : "Mode Viewer (Read-Only):"}
             </span>{" "}
             {isAdmin
-              ? "Kamu melihat data live dari PostgreSQL. Fitur CRUD Produk, Import CSV, & AI Insight akan diaktifkan pada Fase 5–6."
+              ? "Kamu memiliki izin penuh untuk mengelola produk & stok (CRUD) serta Import CSV penjualan (Upsert). AI Insight akan diaktifkan pada Fase 6."
               : "Kamu memiliki akses baca penuh ke KPI, grafik tren Moving Average, dan estimasi Days of Stock."}
           </p>
           <span className="shrink-0 font-mono text-[11px] opacity-75">
@@ -169,8 +169,8 @@ async function DashboardContent() {
             {/* 3. Bar Charts: Stok vs ROP & Fast/Slow-Moving */}
             <StockBarCharts metrics={metricsResult.data} />
 
-            {/* 4. Tabel Status Stok & Days of Stock Interaktif */}
-            <InventoryTable metrics={metricsResult.data} />
+            {/* 4. Tabel Status Stok & Days of Stock Interaktif (+ CRUD Admin) */}
+            <InventoryTable metrics={metricsResult.data} isAdmin={isAdmin} />
           </>
         )}
       </main>

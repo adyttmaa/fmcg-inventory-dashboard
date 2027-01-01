@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Area,
   CartesianGrid,
@@ -46,17 +46,19 @@ export function SalesTrendChart({
 }: SalesTrendChartProps) {
   const [days, setDays] = useState<7 | 30>(30);
   const [selectedProductId, setSelectedProductId] = useState<string>("all");
-  const [data, setData] = useState<DailySalesTrendPoint[]>(initialData);
+  const [filteredData, setFilteredData] =
+    useState<DailySalesTrendPoint[]>(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Hindari fetch ulang pada render pertama karena initialData sudah diberikan
-  // langsung dari Server Component (tanpa request waterfall).
-  const isFirstRender = useRef(true);
+  const isDefaultView = days === 30 && selectedProductId === "all";
+  // Saat tampilan default (30 hari & Semua SKU), langsung gunakan `initialData`
+  // dari Server Component agar otomatis ter-update saat revalidatePath() tanpa
+  // memanggil setState sinkron di dalam useEffect.
+  const data = isDefaultView ? initialData : filteredData;
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (isDefaultView) {
       return;
     }
 
@@ -80,7 +82,7 @@ export function SalesTrendChart({
         }
 
         const payload = (await res.json()) as { data: DailySalesTrendPoint[] };
-        setData(payload.data ?? []);
+        setFilteredData(payload.data ?? []);
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
           setError((err as Error).message);
@@ -94,7 +96,7 @@ export function SalesTrendChart({
 
     fetchTrend();
     return () => controller.abort();
-  }, [days, selectedProductId]);
+  }, [days, selectedProductId, isDefaultView, initialData]);
 
   const zeroSaleDays = data.filter((point) => point.qty_sold === 0).length;
 
