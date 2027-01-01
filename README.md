@@ -2,7 +2,7 @@
 
 Dashboard operasional *full-stack* untuk memantau stok gudang produk FMCG (*Fast-Moving Consumer Goods*) kesehatan & nutrisi, memprediksi kebutuhan *restock* dengan *Moving Average*, serta menghasilkan rekomendasi operasional terstruktur menggunakan **Google Gemini AI**.
 
-> **Live Demo:** `[Isi URL Vercel setelah deploy]`  
+> **Live Demo:** [https://fmcg-inventory-dashboard-psi.vercel.app](https://fmcg-inventory-dashboard-psi.vercel.app)  
 > **Akun Demo (Read-Only Viewer):**  
 > - Email: `viewer@fmcg.local` *(atau sesuaikan dengan akun demo Anda)*  
 > - Password: `[Isi password akun Viewer di sini jika ingin dipublikasikan untuk demo]`
