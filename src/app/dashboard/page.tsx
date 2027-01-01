@@ -2,9 +2,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getDailySalesTrend, getInventoryMetrics } from "@/lib/analytics";
+import {
+  getDailySalesTrend,
+  getInventoryMetrics,
+  getLatestAiInsight,
+} from "@/lib/analytics";
 import { logoutAction } from "@/app/login/actions";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
+import { AiInsightPanel } from "@/components/dashboard/ai-insight-panel";
 import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart";
 import { StockBarCharts } from "@/components/dashboard/stock-bar-charts";
 import { InventoryTable } from "@/components/dashboard/inventory-table";
@@ -53,10 +58,11 @@ async function DashboardContent() {
     redirect("/login");
   }
 
-  // Jalankan kedua query analitik PostgreSQL secara paralel (menghindari waterfall)
-  const [metricsResult, trendResult] = await Promise.all([
+  // Jalankan semua query analitik & cache AI Insight secara paralel (menghindari waterfall)
+  const [metricsResult, trendResult, insightResult] = await Promise.all([
     getInventoryMetrics(),
     getDailySalesTrend(30, null),
+    getLatestAiInsight(),
   ]);
 
   const isAdmin = currentUser.role === "admin";
@@ -127,8 +133,8 @@ async function DashboardContent() {
               {isAdmin ? "Mode Admin Operasional:" : "Mode Viewer (Read-Only):"}
             </span>{" "}
             {isAdmin
-              ? "Kamu memiliki izin penuh untuk mengelola produk & stok (CRUD) serta Import CSV penjualan (Upsert). AI Insight akan diaktifkan pada Fase 6."
-              : "Kamu memiliki akses baca penuh ke KPI, grafik tren Moving Average, dan estimasi Days of Stock."}
+              ? "Kamu memiliki izin penuh untuk mengelola produk & stok, Import CSV penjualan, dan men-generate AI Operational Insight."
+              : "Kamu memiliki akses baca penuh ke KPI, AI Insight tersimpan, grafik tren Moving Average, dan estimasi Days of Stock."}
           </p>
           <span className="shrink-0 font-mono text-[11px] opacity-75">
             PostgreSQL RPC + Recharts
@@ -156,7 +162,10 @@ async function DashboardContent() {
             {/* 1. 4 Kartu KPI */}
             <KpiCards metrics={metricsResult.data} />
 
-            {/* 2. Line Chart Tren Penjualan + Moving Average 7 Hari */}
+            {/* 2. Panel AI Operational Insight (Cache JSONB + Gemini API) */}
+            <AiInsightPanel insight={insightResult.data} isAdmin={isAdmin} />
+
+            {/* 3. Line Chart Tren Penjualan + Moving Average 7 Hari */}
             <SalesTrendChart
               initialData={trendResult.data}
               products={metricsResult.data.map((m) => ({

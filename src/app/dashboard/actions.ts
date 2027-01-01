@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseSalesCsv } from "@/lib/csv";
+import { getInventoryMetrics } from "@/lib/analytics";
+import { generateInventoryInsightWithGemini } from "@/lib/gemini";
 
 export interface ProductActionState {
   success: boolean;
@@ -424,5 +426,86 @@ export async function importSalesCsvAction(
     rowErrors: [],
     message: `Berhasil mengimpor (upsert) ${upsertPayload.length} baris penjualan harian${dupNote}. Grafik & estimasi Days of Stock telah diperbarui.`,
     timestamp: Date.now(),
+  };
+}
+
+export interface GenerateInsightResult {
+  success: boolean;
+  error: string | null;
+  message: string | null;
+}
+
+/**
+ * Server Action untuk men-generate AI Insight baru memakai Gemini API
+ * dan menyimpannya ke kolom JSONB `public.ai_insights`.
+ * Hanya dapat dipanggil oleh Admin (dijaga UI + Server Action + RLS).
+ */
+export async function generateAiInsightAction(): Promise<GenerateInsightResult> {
+  const user = await getCurrentUserProfile();
+  if (!user) {
+    return {
+      success: false,
+      error: "Sesi login berakhir. Silakan masuk kembali.",
+      message: null,
+    };
+  }
+  if (user.role !== "admin") {
+    return {
+      success: false,
+      error:
+        "Akses ditolak. Hanya Admin Operasional yang dapat men-generate AI Insight baru.",
+      message: null,
+    };
+  }
+
+  const { data: metrics, error: metricsError } = await getInventoryMetrics();
+  if (metricsError) {
+    return {
+      success: false,
+      error: `Gagal mengambil data metrik inventaris: ${metricsError}`,
+      message: null,
+    };
+  }
+
+  if (metrics.length === 0) {
+    return {
+      success: false,
+      error: "Belum ada data produk untuk dianalisis.",
+      message: null,
+    };
+  }
+
+  const { data: summaryJson, error: geminiError } =
+    await generateInventoryInsightWithGemini(metrics);
+
+  if (geminiError || !summaryJson) {
+    return {
+      success: false,
+      error: geminiError ?? "Gagal menghasilkan AI Insight.",
+      message: null,
+    };
+  }
+
+  const supabase = await createClient();
+  const { error: insertError } = await supabase.from("ai_insights").insert({
+    generated_by: user.id,
+    period_days: 30,
+    summary_json: summaryJson,
+  });
+
+  if (insertError) {
+    return {
+      success: false,
+      error: `AI Insight berhasil dibuat tetapi gagal disimpan ke database: ${insertError.message}`,
+      message: null,
+    };
+  }
+
+  revalidatePath("/dashboard");
+  return {
+    success: true,
+    error: null,
+    message:
+      "AI Insight terbaru berhasil dibuat dari data inventaris saat ini dan disimpan ke database.",
   };
 }

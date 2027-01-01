@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type {
+  AiInsight,
   DailySalesTrendPoint,
   InventoryMetric,
   StockStatus,
@@ -76,6 +77,29 @@ export async function getDailySalesTrend(
   }));
 
   return { data: normalized, error: null };
+}
+
+/**
+ * Mengambil 1 hasil AI Insight terbaru dari tabel `public.ai_insights` (kolom JSONB).
+ * Dapat dibaca oleh Admin maupun Viewer tanpa memanggil Gemini API lagi.
+ */
+export async function getLatestAiInsight(): Promise<{
+  data: AiInsight | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("ai_insights")
+    .select("id, generated_by, summary_json, period_days, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle<AiInsight>();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ?? null, error: null };
 }
 
 export function formatCurrencyIDR(amount: number): string {
