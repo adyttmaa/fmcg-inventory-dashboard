@@ -93,23 +93,23 @@ export function ImportCsvModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-csv-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isPending) {
           onClose();
         }
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3
               id="import-csv-title"
-              className="text-sm font-semibold text-zinc-950"
+              className="text-base font-semibold text-[var(--text-primary)]"
             >
               Import Data Penjualan Harian (CSV)
             </h3>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Data pada tanggal dan SKU yang sama akan diperbarui secara
               otomatis tanpa duplikat.
             </p>
@@ -119,33 +119,33 @@ export function ImportCsvModal({
             onClick={onClose}
             disabled={isPending}
             aria-label="Tutup modal"
-            className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50"
+            className="cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Panduan Format + Download Template */}
-        <div className="mb-4 rounded-xl border border-zinc-200/80 bg-zinc-50 p-3.5 text-xs text-zinc-600">
+        <div className="mb-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 text-xs text-[var(--text-secondary)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-medium text-zinc-800">
+            <span className="font-semibold text-[var(--text-primary)]">
               Format Kolom CSV:
             </span>
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
             >
               <Download className="h-3 w-3" />
               Download Template CSV
             </button>
           </div>
-          <pre className="mt-2 overflow-x-auto rounded-lg border border-zinc-200/80 bg-white px-3 py-2 font-mono text-[11px] text-zinc-700">
+          <pre className="mt-2.5 overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[11px] text-[var(--text-primary)]">
 {`sku,sale_date,qty_sold
 SKU-VS-001,2026-12-30,28
 SKU-CF-001,2026-12-30,36`}
           </pre>
-          <p className="mt-2 text-[11px] text-zinc-500">
+          <p className="mt-2 text-[11px] text-[var(--text-muted)]">
             Mendukung format tanggal ISO maupun simpan ulang Excel. Kolom{" "}
             <code className="font-mono">revenue</code> opsional dan dihitung
             otomatis dari harga satuan produk.
@@ -156,7 +156,7 @@ SKU-CF-001,2026-12-30,36`}
           {state.error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400"
             >
               <p className="font-semibold">{state.error}</p>
               {state.rowErrors.length > 0 && (
@@ -172,24 +172,24 @@ SKU-CF-001,2026-12-30,36`}
           <div>
             <label
               htmlFor="csv-file"
-              className="mb-1.5 block text-xs font-medium text-zinc-700"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Pilih File CSV <span className="text-red-500">*</span>
             </label>
             <label
               htmlFor="csv-file"
-              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50/60 px-4 py-5 text-center transition hover:border-zinc-500 hover:bg-zinc-50"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-5 text-center transition hover:border-emerald-500"
             >
               <FileSpreadsheet
-                className="mb-2 h-6 w-6 text-zinc-500"
+                className="mb-2 h-6 w-6 text-emerald-500"
                 aria-hidden="true"
               />
-              <span className="text-xs font-medium text-zinc-900">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
                 {selectedFileInfo
                   ? `${selectedFileInfo.name} (${selectedFileInfo.sizeKb} KB)`
                   : "Klik untuk memilih file .csv"}
               </span>
-              <span className="mt-0.5 text-[11px] text-zinc-500">
+              <span className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                 {selectedFileInfo
                   ? `${selectedFileInfo.totalDataLines} baris data terdeteksi`
                   : "Maksimal 1 MB · Mendukung pemisah koma (,) dan titik koma (;)"}
@@ -207,29 +207,29 @@ SKU-CF-001,2026-12-30,36`}
           </div>
 
           {selectedFileInfo && selectedFileInfo.previewLines.length > 0 && (
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50 p-3">
-              <p className="mb-1 text-[11px] font-medium text-zinc-500">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+              <p className="mb-1 text-[11px] font-medium text-[var(--text-muted)]">
                 Pratinjau 5 baris pertama:
               </p>
-              <pre className="overflow-x-auto font-mono text-[11px] text-zinc-700">
+              <pre className="overflow-x-auto font-mono text-[11px] text-[var(--text-primary)]">
                 {selectedFileInfo.previewLines.join("\n")}
               </pre>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50"
+              className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending || !selectedFileInfo}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               {isPending ? "Mengimpor..." : "Unggah & Simpan Data"}

@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTheme } from "@/components/theme-provider";
 import type {
   DailySalesTrendPoint,
   InventoryMetric,
@@ -44,6 +45,9 @@ export function SalesTrendChart({
   initialData,
   products,
 }: SalesTrendChartProps) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
   const [days, setDays] = useState<7 | 30>(30);
   const [selectedProductId, setSelectedProductId] = useState<string>("all");
   const [filteredData, setFilteredData] =
@@ -97,33 +101,40 @@ export function SalesTrendChart({
 
   const zeroSaleDays = data.filter((point) => point.qty_sold === 0).length;
 
+  const gridColor = isDark ? "#1e2536" : "#e2e8f0";
+  const axisColor = isDark ? "#8b9bb4" : "#64748b";
+  const axisLineColor = isDark ? "#283248" : "#cbd5e1";
+  const tooltipBg = isDark ? "#171c28" : "#ffffff";
+  const tooltipBorder = isDark ? "#2e384e" : "#e2e8f0";
+  const tooltipText = isDark ? "#edf2f7" : "#1e293b";
+
   return (
     <section
       id="analitik"
-      className="rounded-xl border border-zinc-200/80 bg-white p-6"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
     >
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-950">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Tren Penjualan Harian &amp; Moving Average (7 Hari)
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Perbandingan volume penjualan harian dengan rata-rata bergerak 7
             hari untuk memantau arah permintaan.
             {zeroSaleDays > 0 && (
-              <span className="ml-1 font-medium text-amber-700">
+              <span className="ml-1 font-medium text-amber-600 dark:text-amber-400">
                 ({zeroSaleDays} hari tanpa transaksi)
               </span>
             )}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             aria-label="Filter produk untuk grafik tren"
             value={selectedProductId}
             onChange={(e) => setSelectedProductId(e.target.value)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 focus:border-zinc-900 focus:outline-none"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none"
           >
             <option value="all">Semua Produk (Total)</option>
             {products.map((product) => (
@@ -133,16 +144,16 @@ export function SalesTrendChart({
             ))}
           </select>
 
-          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-0.5">
+          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
             {([7, 30] as const).map((period) => (
               <button
                 key={period}
                 type="button"
                 onClick={() => setDays(period)}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition ${
                   days === period
-                    ? "bg-white text-zinc-950 shadow-2xs"
-                    : "text-zinc-500 hover:text-zinc-900"
+                    ? "bg-emerald-600 text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {period} Hari
@@ -153,13 +164,13 @@ export function SalesTrendChart({
       </div>
 
       {error ? (
-        <div className="rounded-lg border border-red-200 bg-red-50/70 p-4 text-xs text-red-700">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-600 dark:text-red-400">
           {error}
         </div>
       ) : (
-        <div className="relative h-72 w-full">
+        <div className="relative h-76 w-full">
           {isLoading && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/75 text-xs font-medium text-zinc-500 backdrop-blur-[1px]">
+            <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-[var(--bg-surface)]/75 text-xs font-medium text-[var(--text-secondary)] backdrop-blur-[1px]">
               Memuat tren penjualan...
             </div>
           )}
@@ -167,29 +178,33 @@ export function SalesTrendChart({
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={data}
-              margin={{ top: 8, right: 12, left: -16, bottom: 4 }}
+              margin={{ top: 10, right: 12, left: -14, bottom: 4 }}
             >
               <defs>
                 <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#047857" stopOpacity={0.14} />
-                  <stop offset="95%" stopColor="#047857" stopOpacity={0.01} />
+                  <stop
+                    offset="5%"
+                    stopColor="#10b981"
+                    stopOpacity={isDark ? 0.25 : 0.18}
+                  />
+                  <stop offset="95%" stopColor="#10b981" stopOpacity={0.01} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#f4f4f5"
+                stroke={gridColor}
                 vertical={false}
               />
               <XAxis
                 dataKey="sale_date"
                 tickFormatter={formatShortDate}
-                tick={{ fontSize: 11, fill: "#71717a" }}
-                axisLine={{ stroke: "#e4e4e7" }}
+                tick={{ fontSize: 12, fill: axisColor }}
+                axisLine={{ stroke: axisLineColor }}
                 tickLine={false}
-                minTickGap={18}
+                minTickGap={20}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: "#71717a" }}
+                tick={{ fontSize: 12, fill: axisColor }}
                 axisLine={false}
                 tickLine={false}
                 allowDecimals={false}
@@ -203,14 +218,21 @@ export function SalesTrendChart({
                     : "Moving Average (7 Hari)",
                 ]}
                 contentStyle={{
+                  backgroundColor: tooltipBg,
+                  borderColor: tooltipBorder,
                   borderRadius: "0.75rem",
-                  borderColor: "#e4e4e7",
                   fontSize: "12px",
-                  boxShadow: "0 4px 12px rgba(9, 9, 11, 0.06)",
+                  color: tooltipText,
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.25)",
                 }}
+                labelStyle={{ color: tooltipText, fontWeight: 600 }}
               />
               <Legend
-                wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+                wrapperStyle={{
+                  fontSize: "12px",
+                  paddingTop: "10px",
+                  color: axisColor,
+                }}
                 formatter={(value) =>
                   value === "qty_sold"
                     ? "Penjualan Harian (Unit)"
@@ -220,19 +242,19 @@ export function SalesTrendChart({
               <Area
                 type="monotone"
                 dataKey="qty_sold"
-                stroke="#047857"
+                stroke="#10b981"
                 strokeWidth={2}
                 fill="url(#salesFill)"
-                activeDot={{ r: 4, fill: "#047857" }}
+                activeDot={{ r: 4, fill: "#10b981" }}
               />
               <Line
                 type="monotone"
                 dataKey="moving_avg_7d"
-                stroke="#d97706"
+                stroke="#f59e0b"
                 strokeWidth={2}
                 strokeDasharray="5 4"
                 dot={false}
-                activeDot={{ r: 4, fill: "#d97706" }}
+                activeDot={{ r: 4, fill: "#f59e0b" }}
               />
             </ComposedChart>
           </ResponsiveContainer>

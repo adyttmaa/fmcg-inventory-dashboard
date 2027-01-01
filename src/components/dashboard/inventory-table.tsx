@@ -31,17 +31,17 @@ const STATUS_BADGE: Record<
   kritis: {
     label: "Kritis",
     dot: "bg-red-500",
-    cls: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/80",
+    cls: "bg-red-500/10 text-red-600 dark:text-red-400",
   },
   menipis: {
     label: "Menipis",
     dot: "bg-amber-500",
-    cls: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80",
+    cls: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   },
   aman: {
     label: "Aman",
     dot: "bg-emerald-500",
-    cls: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80",
+    cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
 };
 
@@ -113,29 +113,29 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
   return (
     <section
       id="inventaris"
-      className="rounded-xl border border-zinc-200/80 bg-white"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
     >
-      {/* Baris 1: Judul + Tombol Aksi Admin sejajar rapi (tidak patah ke baris bawah) */}
-      <div className="flex flex-col gap-3 border-b border-zinc-200/80 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Baris 1: Judul + Tombol Aksi Admin sejajar rapi di kanan */}
+      <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-950">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Inventaris SKU &amp; Estimasi Ketahanan Stok
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Diurutkan berdasarkan prioritas restock. Days of Stock dihitung dari
             stok saat ini dibagi rata-rata penjualan harian 7 hari terakhir.
           </p>
         </div>
 
         {isAdmin && (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
                 setFeedbackMessage(null);
                 setIsImportCsvOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               Import CSV
@@ -146,7 +146,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                 setFeedbackMessage(null);
                 setIsCreateOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-emerald-800"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Tambah Produk
@@ -159,17 +159,17 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
       {feedbackMessage && (
         <div
           role="status"
-          className="flex items-center justify-between border-b border-zinc-200/80 bg-emerald-50/50 px-6 py-2.5 text-xs font-medium text-emerald-800"
+          className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-emerald-500/10 px-6 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-400"
         >
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+            <CheckCircle2 className="h-4 w-4" />
             {feedbackMessage}
           </span>
           <button
             type="button"
             onClick={() => setFeedbackMessage(null)}
             aria-label="Tutup notifikasi"
-            className="cursor-pointer rounded p-0.5 text-emerald-700 hover:bg-emerald-100"
+            className="cursor-pointer rounded p-0.5 hover:bg-emerald-500/15"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -177,8 +177,8 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
       )}
 
       {/* Baris 2: Filter Status (kiri) + Search & Kategori (kanan) */}
-      <div className="flex flex-col gap-3 border-b border-zinc-200/80 px-6 py-3.5 md:flex-row md:items-center md:justify-between">
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-zinc-100/80 p-1">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-6 py-3.5 md:flex-row md:items-center md:justify-between">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1">
           {(
             [
               { key: "all", label: "Semua" },
@@ -193,14 +193,14 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                 key={tab.key}
                 type="button"
                 onClick={() => setStatusFilter(tab.key)}
-                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium tabular-nums transition ${
                   active
-                    ? "bg-white text-zinc-950 shadow-2xs"
-                    : "text-zinc-500 hover:text-zinc-900"
+                    ? "bg-emerald-600 text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {tab.label}{" "}
-                <span className={active ? "text-zinc-500" : "text-zinc-400"}>
+                <span className={active ? "text-emerald-100" : "text-[var(--text-muted)]"}>
                   {counts[tab.key]}
                 </span>
               </button>
@@ -208,10 +208,10 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -219,7 +219,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari SKU, produk, brand..."
-              className="w-56 rounded-lg border border-zinc-200 bg-white py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+              className="w-56 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
             aria-label="Filter kategori produk"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 focus:border-zinc-900 focus:outline-none"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none"
           >
             <option value="all">Semua Kategori</option>
             {categories.map((cat) => (
@@ -242,24 +242,24 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
       {/* Data Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200/80 bg-zinc-50/80 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             <tr>
-              <th className="px-6 py-3">SKU</th>
-              <th className="px-4 py-3">Produk</th>
-              <th className="px-4 py-3">Kategori</th>
-              <th className="px-4 py-3 text-right">Stok / ROP</th>
-              <th className="px-4 py-3 text-right">Avg Jual (7h / 30h)</th>
-              <th className="px-4 py-3 text-right">Days of Stock</th>
-              <th className="px-4 py-3 text-center">Status</th>
-              {isAdmin && <th className="px-6 py-3 text-right">Aksi</th>}
+              <th className="px-6 py-3.5">SKU</th>
+              <th className="px-4 py-3.5">Produk</th>
+              <th className="px-4 py-3.5">Kategori</th>
+              <th className="px-4 py-3.5 text-right">Stok / ROP</th>
+              <th className="px-4 py-3.5 text-right">Avg Jual (7h / 30h)</th>
+              <th className="px-4 py-3.5 text-right">Days of Stock</th>
+              <th className="px-4 py-3.5 text-center">Status</th>
+              {isAdmin && <th className="px-6 py-3.5 text-right">Aksi</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-[var(--border-subtle)]">
             {filtered.length === 0 ? (
               <tr>
                 <td
                   colSpan={totalColumns}
-                  className="px-6 py-10 text-center text-xs text-zinc-500"
+                  className="px-6 py-10 text-center text-sm text-[var(--text-muted)]"
                 >
                   Tidak ada SKU yang cocok dengan filter pencarian.
                 </td>
@@ -274,58 +274,63 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
 
                 const daysColor =
                   item.days_of_stock === null
-                    ? "text-zinc-400"
+                    ? "text-[var(--text-muted)]"
                     : item.days_of_stock <= 4
-                    ? "font-semibold text-red-600"
+                    ? "font-semibold text-red-600 dark:text-red-400"
                     : item.days_of_stock <= 10
-                    ? "font-medium text-amber-700"
-                    : "text-zinc-700";
+                    ? "font-medium text-amber-600 dark:text-amber-400"
+                    : "text-[var(--text-primary)]";
 
                 return (
-                  <tr key={item.id} className="transition hover:bg-zinc-50/70">
-                    <td className="px-6 py-3.5 font-mono text-xs text-zinc-500">
+                  <tr
+                    key={item.id}
+                    className="transition hover:bg-[var(--bg-hover)]"
+                  >
+                    <td className="px-6 py-4 font-mono text-xs text-[var(--text-muted)]">
                       {item.sku}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="text-[13px] font-medium text-zinc-950">
+                    <td className="px-4 py-4">
+                      <p className="text-[13px] font-medium text-[var(--text-primary)]">
                         {item.name}
                       </p>
-                      <p className="text-xs text-zinc-400">{item.brand}</p>
+                      <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                        {item.brand}
+                      </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-zinc-600">
+                    <td className="px-4 py-4 text-xs text-[var(--text-secondary)]">
                       {item.category}
                     </td>
-                    <td className="px-4 py-3.5 text-right tabular-nums">
-                      <div className="text-[13px] font-medium text-zinc-950">
+                    <td className="px-4 py-4 text-right tabular-nums">
+                      <div className="text-[13px] font-semibold text-[var(--text-primary)]">
                         {item.stock_qty.toLocaleString("id-ID")}{" "}
-                        <span className="text-xs font-normal text-zinc-400">
+                        <span className="text-xs font-normal text-[var(--text-muted)]">
                           / {item.reorder_point.toLocaleString("id-ID")}
                         </span>
                       </div>
-                      <div className="ml-auto mt-1 h-1 w-20 overflow-hidden rounded-full bg-zinc-100">
+                      <div className="ml-auto mt-1.5 h-1.5 w-20 overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                         <div
                           className={`h-full rounded-full ${
                             item.stock_status === "kritis"
                               ? "bg-red-500"
                               : item.stock_status === "menipis"
                               ? "bg-amber-500"
-                              : "bg-emerald-600"
+                              : "bg-emerald-500"
                           }`}
                           style={{ width: `${stockRatio}%` }}
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-right text-xs tabular-nums text-zinc-500">
-                      <span className="font-medium text-zinc-900">
+                    <td className="px-4 py-4 text-right text-xs tabular-nums text-[var(--text-secondary)]">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {item.avg_daily_sales_7d.toFixed(1)}
                       </span>{" "}
                       / {item.avg_daily_sales_30d.toFixed(1)}
-                      <span className="block text-[11px] text-zinc-400">
+                      <span className="block text-[11px] text-[var(--text-muted)]">
                         unit/hari
                       </span>
                     </td>
                     <td
-                      className={`px-4 py-3.5 text-right text-[13px] tabular-nums ${daysColor}`}
+                      className={`px-4 py-4 text-right text-[13px] tabular-nums ${daysColor}`}
                     >
                       {item.days_of_stock === null ? (
                         "—"
@@ -333,16 +338,16 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                         <>
                           {item.days_of_stock.toFixed(1)} hari
                           {item.days_of_stock > 60 && (
-                            <span className="ml-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
+                            <span className="ml-1.5 rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
                               Slow
                             </span>
                           )}
                         </>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-center">
+                    <td className="px-4 py-4 text-center">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badge.cls}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${badge.dot}`}
@@ -351,7 +356,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                       </span>
                     </td>
                     {isAdmin && (
-                      <td className="px-6 py-3.5 text-right">
+                      <td className="px-6 py-4 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
@@ -361,7 +366,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                             }}
                             title={`Edit ${item.sku}`}
                             aria-label={`Edit ${item.sku}`}
-                            className="cursor-pointer rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900"
+                            className="cursor-pointer rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -373,7 +378,7 @@ export function InventoryTable({ metrics, isAdmin }: InventoryTableProps) {
                             }}
                             title={`Hapus ${item.sku}`}
                             aria-label={`Hapus ${item.sku}`}
-                            className="cursor-pointer rounded-md p-1.5 text-zinc-400 transition hover:bg-red-50 hover:text-red-600"
+                            className="cursor-pointer rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-red-500/10 hover:text-red-500"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>

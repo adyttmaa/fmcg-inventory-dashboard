@@ -61,23 +61,23 @@ export function ProductModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isPending) {
           onClose();
         }
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h3
               id="product-modal-title"
-              className="text-sm font-semibold text-zinc-950"
+              className="text-base font-semibold text-[var(--text-primary)]"
             >
               {mode === "create" ? "Tambah Produk SKU Baru" : "Edit Produk & Stok"}
             </h3>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {mode === "create"
                 ? "Tambahkan produk baru ke dalam daftar inventaris produk."
                 : `Memperbarui detail dan stok untuk ${product?.sku}.`}
@@ -88,7 +88,7 @@ export function ProductModal({
             onClick={onClose}
             disabled={isPending}
             aria-label="Tutup modal"
-            className="cursor-pointer rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50"
+            className="cursor-pointer rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -102,7 +102,7 @@ export function ProductModal({
           {state.error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-xs text-red-700"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400"
             >
               {state.error}
             </div>
@@ -112,7 +112,7 @@ export function ProductModal({
             <div>
               <label
                 htmlFor="sku"
-                className="mb-1 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Kode SKU <span className="text-red-500">*</span>
               </label>
@@ -123,14 +123,14 @@ export function ProductModal({
                 required
                 defaultValue={product?.sku ?? ""}
                 placeholder="SKU-VS-004"
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs uppercase text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs uppercase text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="brand"
-                className="mb-1 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Brand <span className="text-red-500">*</span>
               </label>
@@ -142,7 +142,7 @@ export function ProductModal({
                 list="brand-suggestions"
                 defaultValue={product?.brand ?? ""}
                 placeholder="VitaSlim"
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
               />
               <datalist id="brand-suggestions">
                 {existingBrands.map((b) => (
@@ -155,7 +155,7 @@ export function ProductModal({
           <div>
             <label
               htmlFor="name"
-              className="mb-1 block text-xs font-medium text-zinc-700"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Nama Produk <span className="text-red-500">*</span>
             </label>
@@ -166,14 +166,14 @@ export function ProductModal({
               required
               defaultValue={product?.name ?? ""}
               placeholder="Contoh: VitaSlim Almond Milk Unsweetened 1L"
-              className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="category"
-              className="mb-1 block text-xs font-medium text-zinc-700"
+              className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
             >
               Kategori <span className="text-red-500">*</span>
             </label>
@@ -185,7 +185,7 @@ export function ProductModal({
               list="category-suggestions"
               defaultValue={product?.category ?? ""}
               placeholder="Contoh: Susu Tinggi Kalsium"
-              className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
             />
             <datalist id="category-suggestions">
               {existingCategories.map((c) => (
@@ -198,7 +198,7 @@ export function ProductModal({
             <div>
               <label
                 htmlFor="stock_qty"
-                className="mb-1 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Stok Saat Ini <span className="text-red-500">*</span>
               </label>
@@ -210,14 +210,14 @@ export function ProductModal({
                 step={1}
                 required
                 defaultValue={product?.stock_qty ?? 0}
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reorder_point"
-                className="mb-1 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Reorder Point <span className="text-red-500">*</span>
               </label>
@@ -229,14 +229,14 @@ export function ProductModal({
                 step={1}
                 required
                 defaultValue={product?.reorder_point ?? 50}
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="unit_price"
-                className="mb-1 block text-xs font-medium text-zinc-700"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Harga Satuan (Rp) <span className="text-red-500">*</span>
               </label>
@@ -248,24 +248,24 @@ export function ProductModal({
                 step="any"
                 required
                 defaultValue={product?.unit_price ?? 0}
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs tabular-nums text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs tabular-nums text-[var(--text-primary)] focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50"
+              className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="cursor-pointer rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPending
                 ? "Menyimpan..."
@@ -321,28 +321,30 @@ export function DeleteProductModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isDeleting) {
           onClose();
         }
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-inset ring-red-200">
-            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-500">
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <h3
               id="delete-modal-title"
-              className="text-sm font-semibold text-zinc-950"
+              className="text-base font-semibold text-[var(--text-primary)]"
             >
               Hapus Produk {product.sku}?
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
               Kamu akan menghapus{" "}
-              <span className="font-semibold text-zinc-900">{product.name}</span>
+              <span className="font-semibold text-[var(--text-primary)]">
+                {product.name}
+              </span>
               . Tindakan ini bersifat permanen dan seluruh riwayat penjualan
               yang terkait dengan produk ini juga akan ikut terhapus.
             </p>
@@ -352,18 +354,18 @@ export function DeleteProductModal({
         {error && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-xs text-red-700"
+            className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400"
           >
             {error}
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-end gap-2">
+        <div className="mt-6 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:opacity-50"
+            className="cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
           >
             Batal
           </button>
@@ -371,7 +373,7 @@ export function DeleteProductModal({
             type="button"
             onClick={handleConfirmDelete}
             disabled={isDeleting}
-            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isDeleting ? "Menghapus..." : "Hapus Permanen"}
           </button>

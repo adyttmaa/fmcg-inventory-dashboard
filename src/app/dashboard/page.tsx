@@ -16,16 +16,18 @@ import { InventoryTable } from "@/components/dashboard/inventory-table";
 
 function DashboardSkeleton() {
   return (
-    <div className="min-h-screen bg-zinc-50 lg:pl-60">
-      <div className="fixed inset-y-0 left-0 hidden w-60 border-r border-zinc-200/80 bg-white lg:block" />
+    <div className="min-h-screen bg-[var(--bg-canvas)] lg:pl-64">
+      <div className="fixed inset-y-0 left-0 hidden w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:block" />
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="space-y-2">
-          <div className="h-6 w-52 animate-pulse rounded bg-zinc-200" />
-          <div className="h-4 w-72 animate-pulse rounded bg-zinc-100" />
+          <div className="h-6 w-56 animate-pulse rounded bg-[var(--bg-elevated)]" />
+          <div className="h-4 w-72 animate-pulse rounded bg-[var(--bg-elevated)]" />
         </div>
-        <div className="h-28 animate-pulse rounded-xl border border-zinc-200/80 bg-white" />
-        <div className="h-72 animate-pulse rounded-xl border border-zinc-200/80 bg-white" />
-        <div className="h-80 animate-pulse rounded-xl border border-zinc-200/80 bg-white" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="h-48 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-8" />
+          <div className="h-48 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-4" />
+        </div>
+        <div className="h-72 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
       </main>
     </div>
   );
@@ -69,32 +71,35 @@ async function DashboardContent() {
       {/* Page Header */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-950">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             Ringkasan Inventaris &amp; Permintaan
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Pantau ketahanan stok gudang, arah permintaan, dan prioritas restock
             produk FMCG.
           </p>
         </div>
-        <p className="text-xs text-zinc-400">{todayFormatted}</p>
+        <p className="text-xs text-[var(--text-muted)]">{todayFormatted}</p>
       </div>
 
       {hasError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50/70 p-5 text-sm text-red-700"
+          className="rounded-xl border border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600 dark:text-red-400"
         >
           <p className="font-semibold">
             Data analitik sedang tidak dapat dimuat.
           </p>
-          <p className="mt-1 text-xs text-red-600">
+          <p className="mt-1 text-xs">
             Silakan muat ulang halaman atau coba kembali beberapa saat lagi.
           </p>
         </div>
       ) : (
         <>
-          <KpiCards metrics={metricsResult.data} />
+          <KpiCards
+            metrics={metricsResult.data}
+            insight={insightResult.data}
+          />
 
           <AiInsightPanel insight={insightResult.data} isAdmin={isAdmin} />
 
